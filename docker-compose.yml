@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  #Database MongoDB
+  mongodb:
+    image: mongo:7.0
+    container_name: chat_mongodb
+    ports:
+      - "21017:21017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - chat_network
+  # Backend (JS Node.js + Express + Socket.io)
+  backend:
+    build: ./backend
+    container_name: chat_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:21017/chat_db
+      - JWT_SECRET=local_development_key
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - mongodb
+    networks:
+      - chat_network
+  frontend:
+    build: ./frontend
+    container_name: chat_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:5000
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - chat_network
+
+volumes:
+  mongo_data:
+
+networks:
+  chat_network:
+    driver: bridge
