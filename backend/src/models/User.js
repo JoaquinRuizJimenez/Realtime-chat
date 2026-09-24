@@ -21,12 +21,10 @@ userSchema.pre('save', async function() {
         console.error(error);
     }
 });
-
 // Comparing passwords in the loggin
 userSchema.methods.matchPassword = async function(inputPassword){
     return await bcrypt.compare(inputPassword, this.password);
 };
 
 const User = mongoose.model('User', userSchema);
-
 module.exports = User;

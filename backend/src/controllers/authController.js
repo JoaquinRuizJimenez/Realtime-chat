@@ -40,8 +40,8 @@ const loginUser = async (req,res) => {
     const { email, password } = req.body;
 
     try {
-        const user = User.findOne({ email });
-        if(user && (await User.matchPassword(password))){
+        const user = await User.findOne({ email });
+        if(user && (await user.matchPassword(password))){
             res.status(200).json({
                 _id: user._id,
                 username: user.username,
