@@ -253,7 +253,7 @@ docker compose down -v         # Stop and also delete MongoDB data
 
 **<Your Name>**
 
-- GitHub: [My username](https://github.com/JoaquinRuizJimenez)
+- GitHub: [My GitHub](https://github.com/JoaquinRuizJimenez)
 - LinkedIn: [My LinkedIn](https://www.linkedin.com/in/joaqu%C3%ADn-ruiz-jim%C3%A9nez-43a880343/)
 
 ---
