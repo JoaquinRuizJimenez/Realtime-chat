@@ -20,13 +20,13 @@ const socketHandler = (io) => {
                 // Populate message
                 const populatedMessage = await newMessage.populate('sender', 'username avatar');
                 
-                io.to(room).emit("recive_message", populatedMessage);
+                io.to(room).emit("receive_message", populatedMessage);
             } catch (error) {
                 console.error('Error saving/sending message: ', error);
             }
         });
         // Handling typing indicator
-        socket.on('tiping', ({ room, isTyping }) => {
+        socket.on('typing', ({ room, isTyping }) => {
             socket.to(room).emit("user_typing", {
                 username: socket.user.username,
                 isTyping

@@ -16,6 +16,7 @@ export default function Chat({ user, onLogout }) {
 
     // Listen for new messages
     socket.on('receive_message', (newMessage) => {
+      console.log(`Message received: ${newMessage}`);
       setMessages((prev) => [...prev, newMessage]);
     });
 
@@ -68,7 +69,8 @@ export default function Chat({ user, onLogout }) {
               padding: '6px 12px',
               borderRadius: '12px',
               backgroundColor: msg.sender?.username === user.username ? '#dcf8c6' : '#f1f0f0',
-              marginLeft: '5px'
+              marginLeft: '5px',
+              color: 'black'
             }}>
               {msg.content}
             </div>
