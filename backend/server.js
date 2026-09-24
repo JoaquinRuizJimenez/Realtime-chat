@@ -4,7 +4,9 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/authRoutes");
-
+const socketAuth = require("./src/middlewares/socketAuth");
+const socketHandler = require("./src/sockets/socketHandler");
+require('dotenv').config();
 
 const app = express(); //Express aplication
 
@@ -24,6 +26,11 @@ const io = new Server(server, {
         methods: ["GET", "POST"]
     }
 }); // New server allowing traffic from anywhere using post and get methods
+
+// Apply middleware for using the JWT on all socket conections
+io.use(socketAuth);
+// Load socket event handler
+socketHandler(io);
 
 app.get("/api/health", (req,res) => {
     res.json({status: "ok", message: "Backend server working correctly"});

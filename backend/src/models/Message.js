@@ -1,4 +1,4 @@
-const mongoose = require(mongoose);
+const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
 const messageSchema = new Schema({
@@ -8,4 +8,4 @@ const messageSchema = new Schema({
 }, {timestamps: true});
 
 const Message = mongoose.model('Message', messageSchema);
-export default Message;
+module.exports = Message;

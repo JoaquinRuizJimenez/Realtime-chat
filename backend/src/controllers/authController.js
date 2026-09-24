@@ -1,4 +1,3 @@
-const { use } = require('react');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 
@@ -6,7 +5,6 @@ const generateToken = require('../utils/generateToken');
 // @route POST /api/auth/register
 const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
-
     try {
         //Check user doesn't exists already
         const userExists = await User.findOne({ $or: [{email}, {username}] });
