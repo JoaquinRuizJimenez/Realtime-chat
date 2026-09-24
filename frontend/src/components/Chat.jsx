@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { connectSocket, disconnectSocket } from '../services/socket';
 
 export default function Chat({ user, onLogout }) {
@@ -6,56 +6,75 @@ export default function Chat({ user, onLogout }) {
   const [messageText, setMessageText] = useState('');
   const [messages, setMessages] = useState([]);
   const [typingUser, setTypingUser] = useState('');
+  const [activeUsersCount, setActiveUsersCount] = useState(0);
+  const socketRef = useRef(null);
+
 
   useEffect(() => {
+    if (!user?.token) return;
+
+    document.title = `Chat room - ${room}`;
     // Connect socket using user's JWT
     const socket = connectSocket(user.token);
+    socketRef.current = socket;
+    setMessages([]);
 
-    // Join default room
-    socket.emit('join_room', room);
+    // Listening for user joining
+    const addSystemMessage = ({ message }) =>
+      setMessages((prev) => [
+        ...prev,
+        { _id: `sys-${Date.now()}-${Math.random()}`, system: true, content: message, createdAt: new Date() },
+      ]);
+
+    const onReceive = (msg) => setMessages((prev) => [...prev, msg]);
+    const onTyping = ({ username, isTyping }) => setTypingUser(isTyping ? username : '');
+    const onCount = (count) => setActiveUsersCount(count);
 
     // Listen for new messages
-    socket.on('receive_message', (newMessage) => {
-      console.log(`Message received: ${newMessage}`);
-      setMessages((prev) => [...prev, newMessage]);
-    });
+    socket.on('receive_message', onReceive);
+    socket.on('user_typing', onTyping);
+    socket.on('user_joined', addSystemMessage);
+    socket.on('user_left', addSystemMessage);
+    socket.on('room_users_count', onCount);
 
-    // Listen someone typing
-    socket.on('user_typing', ({ username, isTyping }) => {
-      setTypingUser(isTyping ? username : '');
-    });
+    socket.emit('join_room', room)
+
 
     // Cleaning
     return () => {
-      socket.off('receive_message');
-      socket.off('user_typing');
+      document.title = 'RTChat - Login';
+      socket.off('receive_message', onReceive);
+      socket.off('user_typing', onTyping);
+      socket.off('user_joined', addSystemMessage);
+      socket.off('user_left', addSystemMessage);
+      socket.off('room_users_count', onCount);
     };
-  }, [user, room]);
+  }, [user?.token, room]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!messageText.trim()) return;
 
-    const socket = connectSocket(user.token);
+    const socket = socketRef.current;
 
     // Send message to backend
     socket.emit('send_message', { room, content: messageText });
     setMessageText('');
-    
+
     // Stop typing bubble
     socket.emit('typing', { room, isTyping: false });
   };
 
   const handleInputChange = (e) => {
     setMessageText(e.target.value);
-    const socket = connectSocket(user.token);
-    socket.emit('typing', { room, isTyping: e.target.value.length > 0 });
+    socketRef.current?.emit('typing', { room, isTyping: e.target.value.length > 0 });
   };
 
   return (
     <div style={{ maxWidth: '600px', margin: '20px auto', border: '1px solid #ccc', borderRadius: '8px', padding: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
         <h3>Room: {room} (Hi, {user.username})</h3>
+        <span className="badge">{activeUsersCount} {activeUsersCount === 1 ? 'user connected' : 'users connected'}</span>
         <button onClick={() => { disconnectSocket(); onLogout(); }}>Close session</button>
       </div>
 

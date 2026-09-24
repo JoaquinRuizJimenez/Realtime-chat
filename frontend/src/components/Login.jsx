@@ -9,7 +9,6 @@ export default function Login({onLogin}) {
     const [isRegister, setIsRegister] = useState(false);
     const [formData, setFormData] = useState({username: '', email: '', password: ''});
     const [error, setError] = useState('');
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
